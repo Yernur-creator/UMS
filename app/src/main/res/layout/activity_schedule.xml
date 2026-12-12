@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/schedule_root"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="#F3F7FD">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="20dp">
+        <Button android:id="@+id/back" style="?attr/materialButtonOutlinedStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/back" android:textColor="#1762B3" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/schedule_title" android:textColor="#17365D" android:textStyle="bold" android:textSize="24sp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/filter_group" android:textColor="#526981" />
+        <Spinner android:id="@+id/filter_group" android:layout_width="match_parent" android:layout_height="48dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/filter_teacher" android:textColor="#526981" />
+        <Spinner android:id="@+id/filter_teacher" android:layout_width="match_parent" android:layout_height="48dp" />
+        <Button android:id="@+id/add_lesson" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/add_lesson" android:textColor="#FFFFFF" android:backgroundTint="#1762B3" />
+        <TextView android:id="@+id/empty_schedule" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/home_card" android:padding="16dp" android:text="@string/empty_schedule" android:textColor="#526981" android:visibility="gone" />
+        <ListView android:id="@+id/schedule_list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:divider="@android:color/transparent" android:dividerHeight="8dp" />
+    </LinearLayout>
+</LinearLayout>

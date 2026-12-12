@@ -1,0 +1,76 @@
+classDiagram
+    class NamedRecord {
+        <<interface>>
+        +getFirstName() String
+        +getLastName() String
+    }
+    class Person {
+        <<abstract>>
+        -firstName String
+        -lastName String
+        +getCategory() String
+    }
+    class Student {
+        -email String
+        -major String
+        -groupName String
+        +getEmail() String
+        +getMajor() String
+        +getGroupName() String
+    }
+    class Teacher {
+        -email String
+        -department String
+        +getEmail() String
+        +getDepartment() String
+    }
+    class AccessPolicy {
+        <<interface>>
+        +allows(action) boolean
+    }
+    class RolePolicy
+    class NameSearch
+    class LoginActivity
+    class SecureActivity {
+        <<abstract>>
+    }
+    class MainActivity
+    class StudentsActivity
+    class ScheduleActivity
+    class AuthRepository
+    class PasswordHasher
+    class StudentDatabase
+    class AcademicDatabase
+    class AcademicService {
+        +studentResult(id) Result
+        +groupResults(id) List~Result~
+        +setGrade(id, grade) boolean
+    }
+    class AcademicResultActivity
+    class GroupReportActivity
+    class GroupDatabase
+    class ScheduleDatabase
+    class GpaCalculator
+    class Enrollment
+    NamedRecord <|.. Person
+    Person <|-- Student
+    Person <|-- Teacher
+    AccessPolicy <|.. RolePolicy
+    NameSearch ..> NamedRecord
+    SecureActivity <|-- MainActivity
+    SecureActivity <|-- StudentsActivity
+    SecureActivity <|-- ScheduleActivity
+    LoginActivity --> AuthRepository
+    AuthRepository --> StudentDatabase
+    AuthRepository --> PasswordHasher
+    StudentsActivity --> StudentDatabase
+    ScheduleActivity --> ScheduleDatabase
+    ScheduleDatabase --> StudentDatabase
+    AcademicResultActivity --> AcademicService
+    GroupReportActivity --> AcademicService
+    AcademicService --> AcademicDatabase
+    AcademicService --> GroupDatabase
+    AcademicService --> StudentDatabase
+    AcademicService ..> GpaCalculator
+    AcademicDatabase --> StudentDatabase
+    GpaCalculator ..> Enrollment
