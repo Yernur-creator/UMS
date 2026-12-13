@@ -37,7 +37,7 @@ public class GroupReportActivity extends SecureActivity {
                 List<AcademicService.Result> members=service.groupResults(groupId);List<String> rows=new ArrayList<>();
                 for(AcademicService.Result result:members) {
                     Student s=result.getStudent(); Double gpa=result.getGpa();
-                    rows.add(s.getFirstName()+" "+s.getLastName()+" · "+(gpa==null?getString(R.string.gpa_insufficient):getString(R.string.gpa_value,gpa)));
+                    rows.add(s.getFirstName()+" "+s.getLastName()+" · "+(Session.role()==RolePolicy.Role.TEACHER ? "Жалпы GPA қолжетімсіз" : (gpa==null?getString(R.string.gpa_insufficient):getString(R.string.gpa_value,gpa))));
                 }
                 runOnUiThread(()->{
                     if(isFinishing()||isDestroyed())return;

@@ -12,6 +12,9 @@ public abstract class SecureActivity extends AppCompatActivity {
         if (!Session.isLoggedIn()) {
             startActivity(new Intent(this, LoginActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP));
             finish();
+        } else if (Session.role() == RolePolicy.Role.STUDENT && !(this instanceof StudentPortalActivity)) {
+            Toast.makeText(this, R.string.access_denied, Toast.LENGTH_SHORT).show();
+            finish();
         } else if (adminOnly() && !Session.canManage()) {
             Toast.makeText(this, R.string.access_denied, Toast.LENGTH_SHORT).show();
             finish();

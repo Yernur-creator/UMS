@@ -20,6 +20,7 @@ public final class TeacherDatabase {
     }
 
     public List<Teacher> getAllTeachers() {
+        if(Session.role()==RolePolicy.Role.STUDENT) throw new SecurityException("Teacher list restricted");
         List<Teacher> teachers = new ArrayList<>();
         try (Cursor cursor = helper.getReadableDatabase().query("teachers", null, null, null,
                 null, null, "last_name COLLATE NOCASE, first_name COLLATE NOCASE, id")) {
@@ -29,6 +30,7 @@ public final class TeacherDatabase {
     }
 
     public Teacher getTeacher(long id) {
+        if(Session.role()==RolePolicy.Role.STUDENT) throw new SecurityException("Teacher record restricted");
         try (Cursor cursor = helper.getReadableDatabase().query("teachers", null, "id = ?",
                 new String[]{String.valueOf(id)}, null, null, null)) {
             return cursor.moveToFirst() ? readTeacher(cursor) : null;
@@ -36,6 +38,7 @@ public final class TeacherDatabase {
     }
 
     public boolean save(Teacher teacher) {
+        if(!Session.canManage()) throw new SecurityException("Teacher changes restricted");
         ContentValues values = new ContentValues();
         values.put("first_name", teacher.getFirstName());
         values.put("last_name", teacher.getLastName());
@@ -45,15 +48,21 @@ public final class TeacherDatabase {
         db.beginTransaction();
         try {
             StudentDatabase.ensureUniqueEmail(db, "teachers", teacher.getEmail(), teacher.id);
-            boolean saved = teacher.id == 0 ? db.insertOrThrow("teachers", null, values) != -1
-                    : db.update("teachers", values, "id = ?", new String[]{String.valueOf(teacher.id)}) == 1;
+            long id=teacher.id; boolean saved;
+            if(id==0){id=db.insertOrThrow("teachers",null,values);saved=id!=-1;if(saved)AuthRepository.ensurePersonalAccount(db,"TEACHER",id,teacher.getFirstName(),teacher.getLastName());}
+            else saved=db.update("teachers",values,"id = ?",new String[]{String.valueOf(id)})==1;
             db.setTransactionSuccessful();
             return saved;
         } finally { db.endTransaction(); }
     }
 
     public boolean delete(long id) {
-        return helper.getWritableDatabase().delete("teachers", "id = ?", new String[]{String.valueOf(id)}) == 1;
+        if(!Session.canManage()) throw new SecurityException("Teacher changes restricted");
+        SQLiteDatabase db=helper.getWritableDatabase();db.beginTransaction();try{
+            AuthRepository.removePersonalAccount(db,"TEACHER",id);
+            boolean deleted=db.delete("teachers","id = ?",new String[]{String.valueOf(id)})==1;
+            if(deleted)db.setTransactionSuccessful();return deleted;
+        }finally{db.endTransaction();}
     }
 
     public void close() { helper.close(); }

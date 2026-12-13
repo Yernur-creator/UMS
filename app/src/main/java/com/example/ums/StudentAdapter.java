@@ -21,7 +21,7 @@ public final class StudentAdapter extends ArrayAdapter<Student> {
         Student student = getItem(position);
         ((TextView) row.findViewById(R.id.student_name)).setText(
                 getContext().getString(R.string.student_full_name, student.getFirstName(), student.getLastName())
-                        + (student.getEmail().startsWith("sample-g") && student.getEmail().endsWith("@ums.invalid")
+                        + ((student.getEmail().startsWith("sample-g") && student.getEmail().endsWith("@ums.invalid") || SampleIdentity.isSampleEmail(student.getEmail()))
                         ? " · " + getContext().getString(R.string.sample_label) : ""));
         ((TextView) row.findViewById(R.id.student_details)).setText(
                 getContext().getString(R.string.student_details_group, student.getMajor(), student.course,

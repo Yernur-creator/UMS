@@ -11,6 +11,8 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.UMS">
+        <activity android:name=".JournalActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".StudentPortalActivity" android:exported="false" />
         <activity android:name=".ScheduleActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".GroupReportActivity" android:exported="false" />
         <activity android:name=".SubjectFormActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />

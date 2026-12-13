@@ -55,6 +55,8 @@
             </LinearLayout>
         </LinearLayout>
 
+        <Button android:id="@+id/logout" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:minHeight="56dp" style="?attr/materialButtonOutlinedStyle" android:text="@string/logout" android:textColor="#1762B3" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -166,8 +168,8 @@
         <Button android:id="@+id/open_schedule" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="12dp"
             android:minHeight="56dp" android:backgroundTint="#1762B3"
-            android:text="@string/open_schedule" android:textColor="#FFFFFF" />
-        <Button android:id="@+id/logout" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/logout" android:textColor="#1762B3" />
+            android:text="@string/open_schedule" android:textColor="#FFFFFF" android:textSize="16sp" />
+        <Button android:id="@+id/open_journal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:minHeight="56dp" android:backgroundTint="#1762B3" android:text="Сабақ журналы" android:textColor="#FFFFFF" />
         <Button android:id="@+id/load_samples" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="12dp"
             android:minHeight="56dp" style="?attr/materialButtonOutlinedStyle"

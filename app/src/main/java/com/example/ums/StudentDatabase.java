@@ -16,7 +16,7 @@ public final class StudentDatabase extends SQLiteOpenHelper {
     }
 
     StudentDatabase(Context context, String databaseName) {
-        super(context.getApplicationContext(), databaseName, null, 6);
+        super(context.getApplicationContext(), databaseName, null, 10);
     }
 
     @Override public void onConfigure(SQLiteDatabase db) {
@@ -33,6 +33,10 @@ public final class StudentDatabase extends SQLiteOpenHelper {
         createAcademicTables(db);
         createScheduleTables(db);
         AuthRepository.createAccounts(db);
+        SampleIdentity.createTable(db);
+        AuthRepository.createStudentAccount(db);
+        createJournalTables(db);
+        AuthRepository.createPersonalAccounts(db);
     }
 
     @Override public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
@@ -41,8 +45,17 @@ public final class StudentDatabase extends SQLiteOpenHelper {
         if (oldVersion < 4) createAcademicTables(db);
         if (oldVersion < 5) createScheduleTables(db);
         if (oldVersion < 6) AuthRepository.createAccounts(db);
+        if (oldVersion < 7) { SampleIdentity.createTable(db); SampleIdentity.migrateLegacy(db); }
+        if (oldVersion < 8) AuthRepository.createStudentAccount(db);
+        if (oldVersion < 9) createJournalTables(db);
+        if (oldVersion < 10) AuthRepository.createPersonalAccounts(db);
     }
 
+    private void createJournalTables(SQLiteDatabase db) {
+        db.execSQL("ALTER TABLE accounts ADD COLUMN teacher_id INTEGER REFERENCES teachers(id)");
+        AuthRepository.bindDemoTeacher(db);
+        db.execSQL("CREATE TABLE daily_grades (lesson_id INTEGER NOT NULL REFERENCES lessons(id) ON DELETE RESTRICT, student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE RESTRICT, lesson_date TEXT NOT NULL, grade INTEGER NOT NULL CHECK(grade BETWEEN 0 AND 100), PRIMARY KEY(lesson_id,student_id,lesson_date))");
+    }
     private void createScheduleTables(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE offerings (id INTEGER PRIMARY KEY AUTOINCREMENT, subject_id INTEGER NOT NULL REFERENCES subjects(id) ON DELETE RESTRICT, group_id INTEGER NOT NULL REFERENCES academic_groups(id) ON DELETE RESTRICT, teacher_id INTEGER NOT NULL REFERENCES teachers(id) ON DELETE RESTRICT, semester TEXT NOT NULL COLLATE NOCASE, UNIQUE(subject_id,group_id,teacher_id,semester))");
         db.execSQL("CREATE TABLE lessons (id INTEGER PRIMARY KEY AUTOINCREMENT, offering_id INTEGER NOT NULL REFERENCES offerings(id) ON DELETE RESTRICT, weekday INTEGER NOT NULL CHECK(weekday BETWEEN 1 AND 7), start_min INTEGER NOT NULL CHECK(start_min BETWEEN 0 AND 1439), end_min INTEGER NOT NULL CHECK(end_min BETWEEN 1 AND 1440 AND end_min > start_min), room TEXT NOT NULL COLLATE NOCASE, is_sample INTEGER NOT NULL DEFAULT 0 CHECK(is_sample IN (0,1)))");
@@ -81,24 +94,26 @@ public final class StudentDatabase extends SQLiteOpenHelper {
     }
 
     public List<Student> getAllStudents() {
+        if (Session.role()==RolePolicy.Role.STUDENT) throw new SecurityException("Student list is restricted");
         List<Student> students = new ArrayList<>();
         try (Cursor cursor = getReadableDatabase().rawQuery("SELECT s.*, g.name AS group_name FROM students s "
                 + "LEFT JOIN group_members m ON m.student_id = s.id "
                 + "LEFT JOIN academic_groups g ON g.id = m.group_id "
-                + "ORDER BY s.last_name COLLATE NOCASE, s.first_name COLLATE NOCASE, s.id", null)) {
+                + (Session.role()==RolePolicy.Role.TEACHER ? "WHERE EXISTS(SELECT 1 FROM group_members gm JOIN offerings o ON o.group_id=gm.group_id WHERE gm.student_id=s.id AND o.teacher_id="+Session.teacherId()+") " : "") + "ORDER BY s.last_name COLLATE NOCASE, s.first_name COLLATE NOCASE, s.id", null)) {
             while (cursor.moveToNext()) students.add(readStudent(cursor));
         }
         return students;
     }
 
     public Student getStudent(long id) {
-        try (Cursor cursor = getReadableDatabase().query("students", null, "id = ?",
-                new String[]{String.valueOf(id)}, null, null, null)) {
+        if (Session.role()==RolePolicy.Role.STUDENT && !Session.canAccessStudent(id)) throw new SecurityException("Student record is restricted");
+        try (Cursor cursor = getReadableDatabase().rawQuery("SELECT s.*, g.name AS group_name FROM students s LEFT JOIN group_members m ON m.student_id=s.id LEFT JOIN academic_groups g ON g.id=m.group_id WHERE s.id=?" + (Session.role()==RolePolicy.Role.TEACHER ? " AND EXISTS(SELECT 1 FROM offerings o WHERE o.group_id=m.group_id AND o.teacher_id="+Session.teacherId()+")" : ""),new String[]{String.valueOf(id)})) {
             return cursor.moveToFirst() ? readStudent(cursor) : null;
         }
     }
 
     public boolean save(Student student) {
+        if(!Session.canManage()) throw new SecurityException("Student changes restricted");
         ContentValues values = new ContentValues();
         values.put("first_name", student.getFirstName());
         values.put("last_name", student.getLastName());
@@ -109,8 +124,9 @@ public final class StudentDatabase extends SQLiteOpenHelper {
         db.beginTransaction();
         try {
             ensureUniqueEmail(db, "students", student.getEmail(), student.id);
-            boolean saved = student.id == 0 ? db.insertOrThrow("students", null, values) != -1
-                    : db.update("students", values, "id = ?", new String[]{String.valueOf(student.id)}) == 1;
+            long id=student.id; boolean saved;
+            if(id==0){id=db.insertOrThrow("students",null,values);saved=id!=-1;if(saved)AuthRepository.ensurePersonalAccount(db,"STUDENT",id,student.getFirstName(),student.getLastName());}
+            else saved=db.update("students",values,"id = ?",new String[]{String.valueOf(id)})==1;
             db.setTransactionSuccessful();
             return saved;
         } finally { db.endTransaction(); }
@@ -124,7 +140,12 @@ public final class StudentDatabase extends SQLiteOpenHelper {
     }
 
     public boolean delete(long id) {
-        return getWritableDatabase().delete("students", "id = ?", new String[]{String.valueOf(id)}) == 1;
+        if(!Session.canManage()) throw new SecurityException("Student changes restricted");
+        SQLiteDatabase db=getWritableDatabase();db.beginTransaction();try{
+            AuthRepository.removePersonalAccount(db,"STUDENT",id);
+            boolean deleted=db.delete("students","id = ?",new String[]{String.valueOf(id)})==1;
+            if(deleted)db.setTransactionSuccessful();return deleted;
+        }finally{db.endTransaction();}
     }
 
     private Student readStudent(Cursor cursor) {

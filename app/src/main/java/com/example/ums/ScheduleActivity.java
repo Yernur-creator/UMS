@@ -32,9 +32,8 @@ public class ScheduleActivity extends SecureActivity {
     private List<AcademicGroup> groups=new ArrayList<>();
     private List<Teacher> teachers=new ArrayList<>();
     private List<Subject> subjects=new ArrayList<>();
-    private List<Lesson> lessons=new ArrayList<>();
     private Spinner groupFilter, teacherFilter;
-    private ArrayAdapter<String> rows;
+    private ScheduleAdapter rows;
     private TextView empty;
     private int generation;
 
@@ -51,9 +50,9 @@ public class ScheduleActivity extends SecureActivity {
         helper=new StudentDatabase(this);database=new ScheduleDatabase(helper);
         groupFilter=findViewById(R.id.filter_group); teacherFilter=findViewById(R.id.filter_teacher);
         empty=findViewById(R.id.empty_schedule);
-        rows=new ArrayAdapter<>(this,android.R.layout.simple_list_item_1,new ArrayList<>());
+        rows=new ScheduleAdapter(this);
         ListView list=findViewById(R.id.schedule_list);list.setAdapter(rows);
-        list.setOnItemClickListener((p,v,pos,id)->actions(lessons.get(pos)));
+        list.setOnItemClickListener((p,v,pos,id)->{ Lesson lesson=rows.getItem(pos).lesson; if(lesson!=null) actions(lesson); });
         findViewById(R.id.back).setOnClickListener(v->finish());
         findViewById(R.id.add_lesson).setVisibility(Session.canManage() ? View.VISIBLE : View.GONE);
         findViewById(R.id.add_lesson).setOnClickListener(v->edit(null));
@@ -92,18 +91,12 @@ public class ScheduleActivity extends SecureActivity {
                 List<Lesson> data=database.list(gid,tid);
                 runOnUiThread(()->{
                     if(isFinishing()||isDestroyed()||current!=generation)return;
-                    lessons=data;rows.clear();String[] days=getResources().getStringArray(R.array.weekdays);
-                    for(Lesson l:data) rows.add(getString(R.string.schedule_row,days[l.weekday-1],time(l.start),time(l.end),
-                            l.room,l.subjectName,l.groupName,l.teacherName,l.sample ? sampleSuffix(l) : ""));
+                    rows.submit(data);
+                    empty.setText(gid==null && tid==null ? R.string.empty_schedule : R.string.schedule_empty_filtered);
                     empty.setVisibility(data.isEmpty()?View.VISIBLE:View.GONE);
                 });
             }catch(RuntimeException e){error(R.string.database_error);}
         });
-    }
-    private String sampleSuffix(Lesson lesson) {
-        String pair = lesson.start >= 780 && lesson.start <= 960 && (lesson.start - 780) % 60 == 0
-                ? " · " + getString(R.string.sample_pair, 4 + (lesson.start - 780) / 60) : "";
-        return " · " + getString(R.string.sample_label) + pair;
     }
     private static String time(int min){return String.format(Locale.US,"%02d:%02d",min/60,min%60);}
     private static int parse(String value) {

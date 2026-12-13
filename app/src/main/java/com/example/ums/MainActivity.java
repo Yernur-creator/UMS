@@ -26,6 +26,7 @@ public class MainActivity extends SecureActivity {
                 startActivity(new Intent(this, GroupsActivity.class)));
         findViewById(R.id.open_subjects).setOnClickListener(v ->
                 startActivity(new Intent(this, SubjectsActivity.class)));
+        findViewById(R.id.open_journal).setOnClickListener(v -> startActivity(new Intent(this, JournalActivity.class)));
         findViewById(R.id.open_schedule).setOnClickListener(v ->
                 startActivity(new Intent(this, ScheduleActivity.class)));
         findViewById(R.id.load_samples).setVisibility(Session.canManage() ? android.view.View.VISIBLE : android.view.View.GONE);
@@ -40,6 +41,12 @@ public class MainActivity extends SecureActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        android.widget.ScrollView main=findViewById(R.id.main);
+        if(main!=null)main.post(() -> main.scrollTo(0,0));
     }
 
     private void loadSamples() {

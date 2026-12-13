@@ -19,9 +19,9 @@ public class AuthMigrationTest {
         StudentDatabase seed=new StudentDatabase(context,name);
         SQLiteDatabase db=seed.getWritableDatabase();
         db.execSQL("INSERT INTO students(first_name,last_name,email,major,course) VALUES('Test','Student','test@example.invalid','IT',2)");
-        db.execSQL("DROP TABLE accounts");db.setVersion(5);seed.close();
+        db.execSQL("DROP TABLE accounts");db.execSQL("DROP TABLE sample_entities");db.setVersion(5);seed.close();
         StudentDatabase helper=new StudentDatabase(context,name);
-        assertEquals(6,helper.getWritableDatabase().getVersion());
+        assertEquals(8,helper.getWritableDatabase().getVersion());
         assertEquals(1,helper.getAllStudents().size());
         AuthRepository auth=new AuthRepository(helper);
         assertEquals(RolePolicy.Role.ADMIN,auth.authenticate("admin","Admin2026!".toCharArray()));

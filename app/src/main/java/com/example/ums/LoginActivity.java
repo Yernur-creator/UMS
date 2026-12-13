@@ -25,8 +25,11 @@ public final class LoginActivity extends AppCompatActivity {
             worker.execute(() -> {
                 StudentDatabase db=new StudentDatabase(getApplicationContext());
                 try {
-                    RolePolicy.Role role=new AuthRepository(db).authenticate(name,secret);
-                    runOnUiThread(() -> { if (!isFinishing()&&!isDestroyed()) { Session.login(role); openMain(); } });
+                    AuthRepository auth=new AuthRepository(db);
+                    RolePolicy.Role role=auth.authenticate(name,secret);
+                    long studentId=role==RolePolicy.Role.STUDENT ? auth.studentIdFor(name) : 0;
+                    long teacherId=role==RolePolicy.Role.TEACHER ? auth.teacherIdFor(name) : 0;
+                    runOnUiThread(() -> { if (!isFinishing()&&!isDestroyed()) { if(role==RolePolicy.Role.STUDENT) Session.loginStudent(studentId); else if(role==RolePolicy.Role.TEACHER) Session.loginTeacher(teacherId); else Session.login(role); openMain(); } });
                 } catch (AuthenticationException e) {
                     runOnUiThread(() -> { if (!isFinishing()&&!isDestroyed()) { error.setText(R.string.login_invalid); button.setEnabled(true); } });
                 } catch (RuntimeException e) {
@@ -35,6 +38,6 @@ public final class LoginActivity extends AppCompatActivity {
             });
         });
     }
-    private void openMain() { startActivity(new Intent(this,MainActivity.class)); finish(); }
+    private void openMain() { startActivity(new Intent(this,Session.role()==RolePolicy.Role.STUDENT ? StudentPortalActivity.class : MainActivity.class)); finish(); }
     @Override protected void onDestroy() { worker.shutdown(); super.onDestroy(); }
 }

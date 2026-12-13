@@ -69,7 +69,7 @@ public class SubjectDetailActivity extends SecureActivity {
                     if (isFinishing() || isDestroyed() || current != generation) return;
                     if (found == null) { Toast.makeText(this, R.string.subject_not_found, Toast.LENGTH_LONG).show(); finish(); return; }
                     subject = found;
-                    ((TextView) findViewById(R.id.subject_title)).setText(found.code + " · " + found.name + (found.code.startsWith("UMS-SAMPLE-") ? " · " + getString(R.string.sample_label) : ""));
+                    ((TextView) findViewById(R.id.subject_title)).setText(found.name + (found.code.startsWith("UMS-SAMPLE-") ? " · " + getString(R.string.sample_label) : ""));
                     ((TextView) findViewById(R.id.subject_description)).setText(getString(R.string.subject_info, found.teacherName, found.credits, found.semester));
                     adapter.clear(); adapter.addAll(rows);
                     findViewById(R.id.empty_members).setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);

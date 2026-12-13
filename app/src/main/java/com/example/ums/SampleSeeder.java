@@ -10,8 +10,8 @@ import java.util.List;
 public final class SampleSeeder {
     private static final String TERM = "Үлгі семестр";
     private static final String[] GROUPS = {"3ПО-624","3ПО-424","3ПО-224"};
-    private static final String[] FIRST = {"Айдана","Аружан","Данияр","Әлихан","Айсұлу","Ерасыл","Мадина","Нұрасыл","Әсел","Мирас","Алина","Арман","Дильназ","Нұрәлі","Інжу","Санжар","Томирис","Рамазан","Кәусар","Әмір"};
-    private static final String[] LAST = {"Ахметова","Беков","Серік","Нұрланова","Ермеков","Асанова","Жақыпов","Төлеген","Омарова","Қасымов","Мұратова","Сағындық","Баймұрат","Әбдірахман","Қуатова","Тілеуберді","Иманова","Кенжебек","Есенова","Жұмабек"};
+    static final String[] FIRST = {"Айдана","Аружан","Данияр","Әлихан","Айсұлу","Ерасыл","Мадина","Нұрасыл","Әсел","Мирас","Алина","Арман","Дильназ","Нұрәлі","Інжу","Санжар","Томирис","Рамазан","Кәусар","Әмір"};
+    static final String[] LAST = {"Ахметова","Беков","Серік","Нұрланова","Ермеков","Асанова","Жақыпов","Төлеген","Омарова","Қасымов","Мұратова","Сағындық","Баймұрат","Әбдірахман","Қуатова","Тілеуберді","Иманова","Кенжебек","Есенова","Жұмабек"};
     private static final String[] SUBJECTS = {"Мәдениеттану","Құқық негіздері","Философия негіздері",
             "Әлеуметтану және саясаттану","Дене тәрбиесі","Java-да бағдарламалау",
             "Алгоритмдеу және бағдарламалау","Объектіге бағытталған бағдарламалау",
@@ -23,8 +23,8 @@ public final class SampleSeeder {
         {{1,5,0},{1,6,4},{1,7,5},{2,4,8},{2,5,1},{2,6,2},{2,7,9},{3,5,4},{3,6,3},{3,7,5},{4,4,8},{4,5,6},{4,6,7},{4,7,9},{5,4,6},{5,5,7},{5,6,9},{5,7,6}},
         {{1,4,0},{1,5,1},{1,6,9},{1,7,4},{2,5,2},{2,6,8},{2,7,5},{3,4,6},{3,5,9},{3,6,4},{4,4,8},{4,5,9},{4,6,6},{4,7,7},{5,4,3},{5,5,6},{5,6,7},{5,7,5}}
     };
-    private static final String[] SURNAMES={"Кенжетаева","Батырбек","Талайбекқызы","Алайдарова","Тоныбаева","Мұхамедин","Нәсір","Ергеш","Үлгі оқытушы"};
-    private static final String[] INITIALS={"С.А.","Ғ.Р.","А.","М.","С.Д.","А.","А.","З.","анықталмаған"};
+    static final String[] SURNAMES={"Кенжетаева","Батырбек","Талайбекқызы","Алайдарова","Тоилыбаева","Мұхаммадин","Нәсір","Ергеш","Сәрсенова"};
+    static final String[] INITIALS={"С.А.","Ғ.Р.","А.","М.","С.Д.","А.","А.","З.","Аяулым"};
     public static final class Result {
         public int lessons, skipped;
         public final List<String> skippedDetails = new ArrayList<>();
@@ -67,6 +67,9 @@ public final class SampleSeeder {
                     }
                 }
             }
+            AuthRepository.bindDemoStudent(db);
+            AuthRepository.bindDemoTeacher(db);
+            AuthRepository.syncPersonalAccounts(db);
             db.setTransactionSuccessful();
         } finally { db.endTransaction(); }
         return result;
@@ -91,21 +94,31 @@ public final class SampleSeeder {
     }
 
     private long teacher(SQLiteDatabase db,int i) {
-        long existing=find(db,"SELECT id FROM teachers WHERE last_name=? AND first_name=? LIMIT 1",
+        String key="teacher:"+i;
+        long existing=SampleIdentity.linked(db,"teacher",key);
+        if(existing>0) return existing;
+        if(find(db,"SELECT id FROM teachers WHERE email=? LIMIT 1",new String[]{"sample-teacher-"+i+"@ums.invalid"})>0)
+            throw new IllegalStateException("Unverified legacy sample teacher");
+        existing=find(db,"SELECT id FROM teachers WHERE last_name=? AND first_name=? LIMIT 1",
                 new String[]{SURNAMES[i],INITIALS[i]});
         if(existing>0) return existing;
         ContentValues v=new ContentValues(); v.put("first_name",INITIALS[i]);v.put("last_name",SURNAMES[i]);
-        v.put("email","sample-teacher-"+i+"@ums.invalid");v.put("department","Үлгі дерек");
-        return db.insertOrThrow("teachers",null,v);
+        v.put("email",SampleIdentity.uniqueEmail(db,INITIALS[i],SURNAMES[i],"teacher",0));v.put("department","Үлгі дерек");
+        long id=db.insertOrThrow("teachers",null,v);SampleIdentity.link(db,"teacher",key,id);return id;
     }
 
     private long unknownTeacher(SQLiteDatabase db,int group,int subject) {
-        String first="Үлгі " + GROUPS[group] + " / " + (subject+1);
-        long existing=find(db,"SELECT id FROM teachers WHERE last_name=? AND first_name=? LIMIT 1",new String[]{"Оқытушы",first});
-        if(existing>0) return existing;
-        ContentValues v=new ContentValues();v.put("first_name",first);v.put("last_name","Оқытушы");
-        v.put("email","sample-unknown-"+group+"-"+subject+"@ums.invalid");v.put("department","Үлгі — аты анықталмаған");
-        return db.insertOrThrow("teachers",null,v);
+        String key="unknown:"+group+":"+subject;
+        long existing=SampleIdentity.linked(db,"teacher",key);
+        if(existing>0)return existing;
+        if(find(db,"SELECT id FROM teachers WHERE email=? LIMIT 1",new String[]{"sample-unknown-"+group+"-"+subject+"@ums.invalid"})>0)
+            throw new IllegalStateException("Unverified legacy sample teacher");
+        int pos=SampleIdentity.unknownIndex(group,subject);
+        if(pos<0)throw new IllegalStateException("Unknown sample teacher mapping");
+        String first=SampleIdentity.FAKE_FIRST[pos],last=SampleIdentity.FAKE_LAST[pos];
+        ContentValues v=new ContentValues();v.put("first_name",first);v.put("last_name",last);
+        v.put("email",SampleIdentity.uniqueEmail(db,first,last,"teacher",0));v.put("department","Үлгі дерек");
+        long id=db.insertOrThrow("teachers",null,v);SampleIdentity.link(db,"teacher",key,id);return id;
     }
 
     private long subject(SQLiteDatabase db,int i,long teacher) {
@@ -130,13 +143,18 @@ public final class SampleSeeder {
                 new String[]{String.valueOf(group)})) { while(c.moveToNext()) members.add(c.getLong(0)); }
         if(members.size()>20) throw new IllegalStateException("Group has more than 20 students");
         for(int candidate=0;members.size()<20 && candidate<1000;candidate++) {
-            String email="sample-g"+index+"-"+candidate+"@ums.invalid";
+            String key=index+":"+candidate;
+            if(SampleIdentity.linked(db,"student",key)>0)continue;
+            if(find(db,"SELECT id FROM students WHERE email=? LIMIT 1",new String[]{"sample-g"+index+"-"+candidate+"@ums.invalid"})>0)
+                throw new IllegalStateException("Unverified legacy sample student");
             String first=FIRST[candidate%FIRST.length], last=LAST[(candidate+index*3)%LAST.length];
+            String email=SampleIdentity.uniqueEmail(db,first,last,"student",0);
             if(find(db,"SELECT id FROM students WHERE email=? OR (first_name=? AND last_name=?) LIMIT 1",new String[]{email,first,last})>0) continue;
             ContentValues v=new ContentValues();v.put("first_name",first);
             v.put("last_name",last);v.put("email",email);
             v.put("major","ПО-разработчик");v.put("course",3);
             long student=db.insertOrThrow("students",null,v);
+            SampleIdentity.link(db,"student",key,student);
             ContentValues member=new ContentValues();member.put("student_id",student);member.put("group_id",group);
             db.insertOrThrow("group_members",null,member);
             members.add(student);

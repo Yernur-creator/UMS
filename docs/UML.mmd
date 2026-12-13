@@ -37,9 +37,36 @@ classDiagram
     class MainActivity
     class StudentsActivity
     class ScheduleActivity
-    class AuthRepository
+    class StudentPortalActivity
+    class JournalActivity
+    class JournalRepository {
+        +lessons() List~Lesson~
+        +roster(lessonId, date) List~Row~
+        +save(lessonId, studentId, date, grade)
+        +studentSubjectGrades(studentId, subjectId) List~DailyGrade~
+    }
+    class Session {
+        +role() Role
+        +studentId() long
+        +teacherId() long
+        +canAccessStudent(id) boolean
+    }
+    class AuthenticationException
+    class StudentAcademicSummary
+    class NextLesson
+    class Lesson
+    class AuthRepository {
+        +authenticate(username, password) Role
+        +studentIdFor(username) long
+        +teacherIdFor(username) long
+        +ensurePersonalAccount(db, role, id, first, last)
+    }
     class PasswordHasher
-    class StudentDatabase
+    class StudentDatabase {
+        <<SQLiteOpenHelper>>
+        +onCreate(db)
+        +onUpgrade(db, oldVersion, newVersion)
+    }
     class AcademicDatabase
     class AcademicService {
         +studentResult(id) Result
@@ -60,7 +87,22 @@ classDiagram
     SecureActivity <|-- MainActivity
     SecureActivity <|-- StudentsActivity
     SecureActivity <|-- ScheduleActivity
+    SecureActivity <|-- StudentPortalActivity
+    SecureActivity <|-- JournalActivity
     LoginActivity --> AuthRepository
+    LoginActivity --> Session
+    AuthRepository ..> AuthenticationException
+    Session ..> RolePolicy
+    StudentPortalActivity --> JournalRepository
+    StudentPortalActivity --> AcademicDatabase
+    StudentPortalActivity --> ScheduleDatabase
+    StudentPortalActivity ..> StudentAcademicSummary
+    StudentPortalActivity ..> NextLesson
+    JournalActivity --> JournalRepository
+    JournalRepository --> StudentDatabase
+    JournalRepository --> ScheduleDatabase
+    JournalRepository ..> Session
+    JournalRepository ..> Lesson
     AuthRepository --> StudentDatabase
     AuthRepository --> PasswordHasher
     StudentsActivity --> StudentDatabase

@@ -13,6 +13,12 @@ public final class ScheduleDatabase {
     ScheduleDatabase(StudentDatabase helper) { this.helper=helper; }
 
     public List<Lesson> list(Long groupId, Long teacherId) {
+        if(Session.role()==RolePolicy.Role.STUDENT) {
+            Long own=null;
+            try(Cursor c=helper.getReadableDatabase().rawQuery("SELECT group_id FROM group_members WHERE student_id=?",new String[]{String.valueOf(Session.studentId())})) { if(c.moveToFirst()) own=c.getLong(0); }
+            if(own==null || groupId==null || !own.equals(groupId) || teacherId!=null) throw new SecurityException("Schedule restricted");
+        }
+        if(Session.role()==RolePolicy.Role.TEACHER) { if(Session.teacherId()<=0 || (teacherId!=null && teacherId!=Session.teacherId())) throw new SecurityException("Schedule restricted"); teacherId=Session.teacherId(); }
         List<Lesson> result = new ArrayList<>();
         String sql="SELECT l.*, o.subject_id,o.group_id,o.teacher_id,o.semester,s.name AS subject_name,"
                 + "g.name AS group_name,t.first_name || ' ' || t.last_name AS teacher_name "
@@ -34,6 +40,7 @@ public final class ScheduleDatabase {
     }
 
     public void save(Lesson lesson) {
+        if(!Session.canManage()) throw new SecurityException("Schedule changes restricted");
         SQLiteDatabase db=helper.getWritableDatabase();
         db.beginTransaction();
         try {
@@ -57,6 +64,7 @@ public final class ScheduleDatabase {
     }
 
     public boolean delete(long id) {
+        if(!Session.canManage()) throw new SecurityException("Schedule changes restricted");
         return helper.getWritableDatabase().delete("lessons","id=?",new String[]{String.valueOf(id)})==1;
     }
 
