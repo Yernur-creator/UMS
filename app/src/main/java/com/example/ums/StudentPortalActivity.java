@@ -92,7 +92,7 @@ public final class StudentPortalActivity extends SecureActivity {
             else {
                 label(nextCard,getResources().getStringArray(R.array.weekdays)[next.weekday-1]+" · "+String.format(java.util.Locale.US,"%02d:%02d",next.start/60,next.start%60),16,true,"#1762B3");
                 label(nextCard,next.subjectName,17,true,"#17365D");
-                label(nextCard,getString(R.string.schedule_card_room,next.room)+(next.sample?" · "+getString(R.string.sample_label):""),14,false,"#526981");
+                label(nextCard,getString(R.string.schedule_card_room,next.room),14,false,"#526981");
             }
             text(R.string.portal_weekly_note,14,false);
             text("Бөлімдер",19,true);
@@ -130,7 +130,7 @@ public final class StudentPortalActivity extends SecureActivity {
     }
     private void subjectList(){
         if(enrollments.isEmpty()){card(getString(R.string.empty_enrollments));return;}
-        List<String> terms=new ArrayList<>();terms.add("Барлық семестрлер");terms.addAll(StudentAcademicSummary.bySemester(enrollments).keySet());
+        List<String> terms=new ArrayList<>();terms.add("Барлық семестрлер");for(String term:StudentAcademicSummary.bySemester(enrollments).keySet())terms.add(term.replace("Үлгі семестр","Семестр көрсетілмеген"));
         Spinner filter=new Spinner(this);ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,terms);adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);filter.setAdapter(adapter);filter.setContentDescription("Семестрді таңдау");content.addView(filter,new LinearLayout.LayoutParams(-1,dp(48)));
         LinearLayout results=new LinearLayout(this);results.setOrientation(LinearLayout.VERTICAL);content.addView(results);
         filter.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
@@ -139,10 +139,10 @@ public final class StudentPortalActivity extends SecureActivity {
                 results.removeAllViews();
                 for(Enrollment e:enrollments){
                     String term=e.semester==null || e.semester.trim().isEmpty()?"Семестр көрсетілмеген":e.semester;
-                    if(position>0 && !term.equals(terms.get(position)))continue;
+                    if(position>0 && !term.replace("Үлгі семестр","Семестр көрсетілмеген").equals(terms.get(position)))continue;
                 LinearLayout subject=panel(results);
                 subject.setClickable(true); subject.setFocusable(true);
-                subject.setOnClickListener(v -> new AlertDialog.Builder(StudentPortalActivity.this).setTitle(e.subjectName).setMessage(getString(R.string.portal_subject_meta,e.credits,e.semester)+"\n"+(e.grade==null?getString(R.string.ungraded):getString(R.string.portal_grade_badge,e.grade))).setPositiveButton(android.R.string.ok,null).show());
+                subject.setOnClickListener(v -> new AlertDialog.Builder(StudentPortalActivity.this).setTitle(e.subjectName).setMessage(getString(R.string.portal_subject_meta,e.credits,e.semester.replace("Үлгі семестр","Семестр көрсетілмеген"))+"\n"+(e.grade==null?getString(R.string.ungraded):getString(R.string.portal_grade_badge,e.grade))).setPositiveButton(android.R.string.ok,null).show());
                 label(subject,e.subjectName,17,true,"#17365D");
                 label(subject,getString(R.string.portal_subject_meta,e.credits,e.semester),14,false,"#526981");
                 TextView badge=label(subject,e.grade==null?getString(R.string.ungraded):getString(R.string.portal_grade_badge,e.grade),14,true,e.grade==null?"#526981":"#1762B3");
@@ -196,9 +196,9 @@ public final class StudentPortalActivity extends SecureActivity {
         }
         if(enrollments.isEmpty()){card(getString(R.string.empty_enrollments));return;}
         if(!transcript){
-            text("Шартты үлгі жоспар: курстар мен семестрлер ұсыныс ретінде бөлінді; ресми жоспар емес және тіркелулерге әсер етпейді.",14,false);
+            text("Курс пен семестр ұсыныс ретінде бөлінген; ресми оқу жоспары емес.",14,false);
             for(int i=0;i<enrollments.size();i++){
-                Enrollment e=enrollments.get(i); if(i%3==0)text("ҮЛГІ · "+(1+i/6)+"-курс · "+(1+(i/3)%2)+"-семестр",18,true);
+                Enrollment e=enrollments.get(i); if(i%3==0)text(""+(1+i/6)+"-курс · "+(1+(i/3)%2)+"-семестр",18,true);
                 LinearLayout item=panel();label(item,e.subjectName,16,true,"#17365D");label(item,e.credits+" кредит · қолдағы тіркелу",14,false,"#526981");
             }return;
         }
@@ -212,15 +212,15 @@ public final class StudentPortalActivity extends SecureActivity {
     }
     private void tasksPage(){
         text("Тапсырмалар",25,true);
-        text("Жергілікті демо: төмендегі тапсырмалар мен мерзімдер ойдан құрастырылған, сақталмайды және нақты оқу тапсырмалары емес.",14,false);
-        if(enrollments.isEmpty()){card("Демо тапсырмалар үшін тіркелген пән жоқ.");return;}
+        text("Тапсырмалар сақталмайды және нақты оқу тапсырмалары емес.",14,false);
+        if(enrollments.isEmpty()){card("Тіркелген пән жоқ.");return;}
         for(Enrollment e:enrollments){
             String n=e.subjectName.toLowerCase(java.util.Locale.ROOT), title,desc;
             if(n.contains("құқық")){title="Құқықтық жағдаяттарды талдау";desc="Екі тақырыптық сұраққа жауап беріп, бір өмірлік мысалды талдаңыз.";}
             else if(n.contains("бағдарлам")||n.contains("алгоритм")){title="Шағын бағдарлама";desc="Қарапайым есепке бағдарлама жазып, нәтижесін екі мысалда тексеріңіз.";}
             else {title="Тақырып бойынша қысқаша шолу";desc="Пәннің бір тақырыбына қысқаша түсіндірме және екі сұрақ дайындаңыз.";}
-            LinearLayout item=panel();label(item,"ҮЛГІ · "+title,17,true,"#1762B3");label(item,e.subjectName,16,true,"#17365D");label(item,desc,14,false,"#526981");
-            label(item,"Үлгі мерзім: 31.12.2026 · Үлгі күйі: орындалмаған",14,false,"#526981");
+            LinearLayout item=panel();label(item,title,17,true,"#1762B3");label(item,e.subjectName,16,true,"#17365D");label(item,desc,14,false,"#526981");
+            label(item,"Мерзім: 31.12.2026 · Күйі: орындалмаған",14,false,"#526981");
         }
     }
     private void journalPage(){
@@ -244,7 +244,7 @@ public final class StudentPortalActivity extends SecureActivity {
         LinearLayout schedule=panel();label(schedule,"Апта күндері көрсетілген, нақты күнтізбелік күн емес.",14,false,"#526981");
         boolean hasLesson=false;
         for(Lesson l:lessons)if(l.subjectId==subject.subjectId){hasLesson=true;
-            label(schedule,getResources().getStringArray(R.array.weekdays)[l.weekday-1]+" · "+String.format(java.util.Locale.US,"%02d:%02d – %02d:%02d",l.start/60,l.start%60,l.end/60,l.end%60)+(l.sample?" · ҮЛГІ":""),16,true,"#1762B3");
+            label(schedule,getResources().getStringArray(R.array.weekdays)[l.weekday-1]+" · "+String.format(java.util.Locale.US,"%02d:%02d – %02d:%02d",l.start/60,l.start%60,l.end/60,l.end%60),16,true,"#1762B3");
         }
         if(!hasLesson)label(schedule,"Апталық кестеде сабақ жоқ.",15,false,"#526981");
         text("Күнделікті бағалар",18,true);
@@ -264,7 +264,7 @@ public final class StudentPortalActivity extends SecureActivity {
     private int dp(int value){return (int)(value*getResources().getDisplayMetrics().density+0.5f);}
     private int color(String value){return android.graphics.Color.parseColor(value);}
     private TextView label(LinearLayout parent,String value,int size,boolean bold,String shade){
-        TextView v=new TextView(this);v.setText(value);v.setTextSize(size);v.setTextColor(color(shade));if(bold)v.setTypeface(null,android.graphics.Typeface.BOLD);v.setPadding(0,dp(3),0,dp(3));parent.addView(v);return v;
+        TextView v=new TextView(this);v.setText(value.replace("Үлгі семестр", "Семестр көрсетілмеген").replace("Үлгі-", ""));v.setTextSize(size);v.setTextColor(color(shade));if(bold)v.setTypeface(null,android.graphics.Typeface.BOLD);v.setPadding(0,dp(3),0,dp(3));parent.addView(v);return v;
     }
     private LinearLayout panel(){return panel(content);}
     private LinearLayout panel(LinearLayout container){

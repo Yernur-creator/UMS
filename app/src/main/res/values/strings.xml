@@ -116,7 +116,7 @@
     <string name="grade_clear">Бағаны алып тастау</string>
     <string name="gpa_insufficient">GPA: Дерек жеткіліксіз</string>
     <string name="gpa_value">GPA: %1$.2f</string>
-    <string name="gpa_policy">Жоба үшін алынған үлгі шкала: 95–100 = 4.0; 90–94 = 3.67; 85–89 = 3.33; 80–84 = 3.0; 75–79 = 2.67; 70–74 = 2.33; 65–69 = 2.0; 60–64 = 1.67; 55–59 = 1.33; 50–54 = 1.0; 0–49 = 0.0. GPA-ға бағасы бар барлық тіркеулер, соның ішінде қайталап оқу, кредитімен кіреді. Бағасы жоқ пәндер кірмейді. Пәннің ағымдағы кредиті қолданылады: кредит өзгерсе, GPA қайта есептеледі. Үлгі студенттер, бағалар және UMS-SAMPLE пәндерінің кредиттері оқу жобасына арналған.</string>
+    <string name="gpa_policy">GPA шкаласы: 95–100 = 4.0; 90–94 = 3.67; 85–89 = 3.33; 80–84 = 3.0; 75–79 = 2.67; 70–74 = 2.33; 65–69 = 2.0; 60–64 = 1.67; 55–59 = 1.33; 50–54 = 1.0; 0–49 = 0.0. GPA-ға бағасы бар барлық тіркеулер, соның ішінде қайталап оқу, кредитімен кіреді. Бағасы жоқ пәндер кірмейді. Пәннің ағымдағы кредиті қолданылады: кредит өзгерсе, GPA қайта есептеледі.</string>
     <string name="empty_enrollments">Тіркелген пәндер жоқ.</string>
     <string name="enrolled_students">Тіркелген студенттер</string>
     <string name="empty_subject_students">Бұл пәнге студенттер тіркелмеген.</string>
@@ -131,10 +131,10 @@
     <string name="sample_confirm">Үш топ 20 студентке дейін үлгі студенттермен толықтырылады. Топтағы бұрынғы студенттерге де үлгі пәндер мен 70–95 аралығындағы бағалар қосылады; бұрынғы бағалар өзгертілмейді. Бұл жаңа бағалар GPA-ға әсер етеді. UMS-SAMPLE пән кодтары, олардың кредиттері, үлгі студенттер мен бағалар, кестенің күндері, уақыттары, аудиториялары және белгісіз оқытушылар — шартты деректер. Жалғастыру керек пе?</string>
     <string name="sample_done">Үлгі деректер қосылды. Сабақтар: %1$d, орын табылмағаны: %2$d.</string>
     <string name="sample_error">Үлгі деректер қосылмады. Қолданыстағы жазбалар сақталды; топта 20-дан көп студент немесе үлгі кодымен сәйкес келмейтін пән болуы мүмкін.</string>
-    <string name="report_hint">Академиялық есеп: студенттің нәтижесін «Студенттер» бөлімінен, топтың GPA есебін топ бетінен ашыңыз. Үлгі студенттер, бағалар және кредиттер оқу жобасына арналған.</string>
+    <string name="report_hint">Академиялық есеп: студенттің нәтижесін «Студенттер» бөлімінен, топтың GPA есебін топ бетінен ашыңыз.</string>
     <string name="group_report">Топтың GPA есебі</string>
     <string name="report_title">Топ студенттері және GPA</string>
-    <string name="report_note">Үлгі студенттер, бағалар және кредиттер негізіндегі көрсеткіштер оқу жобасына арналған.</string>
+    <string name="report_note">Академиялық көрсеткіштер қолданыстағы деректер бойынша есептеледі.</string>
     <string name="filter_group">Топ бойынша</string>
     <string name="filter_teacher">Оқытушы бойынша</string>
     <string name="all_entries">Барлығы</string>
@@ -150,7 +150,7 @@
     <string name="invalid_time">Уақытты HH:mm түрінде енгізіңіз; аяқталуы басталуынан кейін болсын.</string>
     <string name="schedule_conflict">Осы уақытта топ, оқытушы немесе аудитория бос емес.</string>
     <string name="sample_label">ҮЛГІ</string>
-    <string name="sample_lesson">Үлгі сабақ (уақыты мен аудиториясы шартты)</string>
+    <string name="sample_lesson">Шартты сабақ (уақыты мен аудиториясы шартты)</string>
     <string name="schedule_missing">Алдымен пән, топ және оқытушы қосыңыз.</string>
     <string name="schedule_title_form">Сабақ мәліметтері</string>
     <string name="group_label">Топ</string>
@@ -158,7 +158,7 @@
     <string name="schedule_row">%1$s · %2$s–%3$s · %4$s\n%5$s · %6$s · %7$s%8$s</string>
     <string-array name="weekdays"><item>Дүйсенбі</item><item>Сейсенбі</item><item>Сәрсенбі</item><item>Бейсенбі</item><item>Жұма</item><item>Сенбі</item><item>Жексенбі</item></string-array>
     <string name="sample_pair">%1$d-жұп</string>
-    <string name="login_demo_note">Интернетсіз оқу жобасы. Демо аккаунттар нақты деректерді қорғауға арналмаған.</string>
+    <string name="login_demo_note">Интернетсіз жұмыс істейтін оқу жобасы.</string>
     <string name="login_username">Логин</string>
     <string name="login_password">Құпиясөз</string>
     <string name="login_action">Кіру</string>
@@ -192,7 +192,7 @@
     <string name="portal_enrollment">%1$d кредит · %2$s · %3$s</string>
     <string name="portal_welcome">ЖЕКЕ КАБИНЕТ</string>
     <string name="portal_no_gpa">Баға жоқ</string>
-    <string name="portal_gpa_label">Үлгі шкала бойынша</string>
+    <string name="portal_gpa_label">GPA шкаласы бойынша</string>
     <string name="portal_subject_meta">%1$d кредит · %2$s</string>
     <string name="portal_grade_badge">Қорытынды баға: %1$d / 100</string>
     <string name="portal_course">Курс</string>

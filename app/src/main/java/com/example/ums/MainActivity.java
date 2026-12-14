@@ -29,7 +29,7 @@ public class MainActivity extends SecureActivity {
         findViewById(R.id.open_journal).setOnClickListener(v -> startActivity(new Intent(this, JournalActivity.class)));
         findViewById(R.id.open_schedule).setOnClickListener(v ->
                 startActivity(new Intent(this, ScheduleActivity.class)));
-        findViewById(R.id.load_samples).setVisibility(Session.canManage() ? android.view.View.VISIBLE : android.view.View.GONE);
+        findViewById(R.id.load_samples).setVisibility(android.view.View.GONE);
         findViewById(R.id.load_samples).setOnClickListener(v -> { if (Session.canManage()) loadSamples(); });
         findViewById(R.id.logout).setOnClickListener(v -> {
             Session.logout();

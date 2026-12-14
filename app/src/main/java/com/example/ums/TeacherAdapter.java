@@ -18,7 +18,7 @@ public final class TeacherAdapter extends ArrayAdapter<Teacher> {
         Teacher teacher = getItem(position);
         ((TextView) row.findViewById(R.id.student_name)).setText(
                 getContext().getString(R.string.student_full_name, teacher.getFirstName(), teacher.getLastName()));
-        ((TextView) row.findViewById(R.id.student_details)).setText(teacher.getDepartment());
+        ((TextView) row.findViewById(R.id.student_details)).setText(teacher.getDepartment().replace("Үлгі дерек", "Бөлім көрсетілмеген"));
         ((TextView) row.findViewById(R.id.student_email)).setText(teacher.getEmail());
         return row;
     }

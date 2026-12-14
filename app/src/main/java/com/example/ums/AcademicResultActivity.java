@@ -67,7 +67,7 @@ public class AcademicResultActivity extends SecureActivity {
                     if (found == null) { Toast.makeText(this, R.string.student_not_found, Toast.LENGTH_LONG).show(); finish(); return; }
                     ((TextView) findViewById(R.id.result_title)).setText(getString(R.string.student_full_name, found.getFirstName(), found.getLastName())
                             + ((found.getEmail().startsWith("sample-g") && found.getEmail().endsWith("@ums.invalid") || SampleIdentity.isSampleEmail(found.getEmail()))
-                            ? " · " + getString(R.string.sample_label) : ""));
+                            ? "" : ""));
                     ((TextView) findViewById(R.id.result_group)).setText(found.getGroupName() == null ? getString(R.string.no_group) : found.getGroupName());
                     ((TextView) findViewById(R.id.gpa)).setText(Session.role()==RolePolicy.Role.TEACHER ? "Тек тағайындалған пәндер көрсетіледі; жалпы GPA қолжетімсіз" : (gpa == null ? getString(R.string.gpa_insufficient) : getString(R.string.gpa_value, gpa)));
                     adapter.clear(); adapter.addAll(rows);

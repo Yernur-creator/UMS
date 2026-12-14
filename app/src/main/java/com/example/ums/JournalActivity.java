@@ -74,10 +74,10 @@ public final class JournalActivity extends SecureActivity {
     }
     private void chooseLesson(){
         if(groupId==null){toast("Алдымен топты таңдаңыз");return;}
-        List<Lesson> filtered=new ArrayList<>();List<String> names=new ArrayList<>();for(Lesson l:allLessons)if(l.groupId==groupId){filtered.add(l);names.add(lessonText(l));}
-        showChoices("Топтың сабақтары",names,index->{Lesson next=filtered.get(index);if(lesson!=null && lesson.id==next.id)return;confirmDiscard(()->{lesson=next;date=null;lessonValue.setText(lessonText(next));dateValue.setText("Сабақ күнін таңдаңыз");clearRoster();});});
+        List<Lesson> filtered=new ArrayList<>();List<String> names=new ArrayList<>();for(Lesson l:allLessons)if(l.groupId==groupId){filtered.add(l);names.add(lessonText(l).replace("Үлгі-", ""));}
+        showChoices("Топтың сабақтары",names,index->{Lesson next=filtered.get(index);if(lesson!=null && lesson.id==next.id)return;confirmDiscard(()->{lesson=next;date=null;lessonValue.setText(lessonText(next).replace("Үлгі-", ""));dateValue.setText("Сабақ күнін таңдаңыз");clearRoster();});});
     }
-    private String lessonText(Lesson l){return l.subjectName+"\n"+getResources().getStringArray(R.array.weekdays)[l.weekday-1]+" · "+String.format(Locale.US,"%02d:%02d–%02d:%02d",l.start/60,l.start%60,l.end/60,l.end%60)+" · "+l.room+(l.sample?" · ҮЛГІ":"");}
+    private String lessonText(Lesson l){return l.subjectName+"\n"+getResources().getStringArray(R.array.weekdays)[l.weekday-1]+" · "+String.format(Locale.US,"%02d:%02d–%02d:%02d",l.start/60,l.start%60,l.end/60,l.end%60)+" · "+l.room;}
     private void chooseDate(){
         if(lesson==null){toast("Алдымен сабақты таңдаңыз");return;}
         confirmDiscard(()->{Calendar c=Calendar.getInstance();new DatePickerDialog(this,(p,y,m,d)->{String selected=String.format(Locale.US,"%04d-%02d-%02d",y,m+1,d);Calendar chosen=Calendar.getInstance();chosen.set(y,m,d);int day=((chosen.get(Calendar.DAY_OF_WEEK)+5)%7)+1;
@@ -107,7 +107,7 @@ public final class JournalActivity extends SecureActivity {
     private interface Selected {void select(int position);}
     private void showChoices(String title,List<String> names,Selected selected){ArrayAdapter<String> adapter=new ArrayAdapter<String>(this,android.R.layout.simple_list_item_1,names){@Override public View getView(int position,View convert,ViewGroup parent){TextView v=(TextView)super.getView(position,convert,parent);v.setSingleLine(false);v.setPadding(dp(20),dp(14),dp(20),dp(14));return v;}};new AlertDialog.Builder(this).setTitle(title).setAdapter(adapter,(dialog,which)->selected.select(which)).setNegativeButton("Жабу",null).show();}
     private int dp(int n){return (int)(n*getResources().getDisplayMetrics().density+0.5f);}
-    private TextView label(LinearLayout parent,String value,int size,boolean bold,int color){TextView t=new TextView(this);t.setText(value);t.setTextColor(color);t.setTextSize(size);if(bold)t.setTypeface(null,android.graphics.Typeface.BOLD);t.setPadding(0,dp(5),0,dp(5));parent.addView(t);return t;}
+    private TextView label(LinearLayout parent,String value,int size,boolean bold,int color){TextView t=new TextView(this);t.setText(value.replace("Үлгі-", ""));t.setTextColor(color);t.setTextSize(size);if(bold)t.setTypeface(null,android.graphics.Typeface.BOLD);t.setPadding(0,dp(5),0,dp(5));parent.addView(t);return t;}
     private TextView choice(LinearLayout parent,String value){TextView t=label(parent,value,16,true,0xff17365d);t.setMinHeight(dp(48));t.setGravity(Gravity.CENTER_VERTICAL);t.setPadding(dp(12),dp(10),dp(12),dp(10));t.setBackgroundResource(R.drawable.portal_metric);t.setClickable(true);t.setFocusable(true);return t;}
     private LinearLayout card(LinearLayout parent){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);l.setBackgroundResource(R.drawable.home_card);l.setPadding(dp(14),dp(12),dp(14),dp(12));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,dp(8),0,dp(4));parent.addView(l,p);return l;}
     private Button button(String text){Button b=new Button(this);b.setText(text);b.setAllCaps(false);return b;}

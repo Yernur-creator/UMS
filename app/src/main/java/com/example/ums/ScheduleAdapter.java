@@ -39,8 +39,8 @@ final class ScheduleAdapter extends BaseAdapter {
         ((TextView)v.findViewById(R.id.lesson_subject)).setText(l.subjectName);
         ((TextView)v.findViewById(R.id.lesson_group)).setText(context.getString(R.string.schedule_card_group,l.groupName));
         ((TextView)v.findViewById(R.id.lesson_teacher)).setText(context.getString(R.string.schedule_card_teacher,l.teacherName));
-        ((TextView)v.findViewById(R.id.lesson_room)).setText(context.getString(R.string.schedule_card_room,l.room));
-        v.findViewById(R.id.lesson_sample).setVisibility(l.sample ? View.VISIBLE : View.GONE);
+        ((TextView)v.findViewById(R.id.lesson_room)).setText(context.getString(R.string.schedule_card_room,l.room.replace("Үлгі-", "")));
+        v.findViewById(R.id.lesson_sample).setVisibility(View.GONE);
         return v;
     }
     private String clock(int minutes) { return String.format(Locale.US,"%02d:%02d",minutes/60,minutes%60); }

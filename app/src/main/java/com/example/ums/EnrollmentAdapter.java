@@ -16,9 +16,9 @@ public final class EnrollmentAdapter extends ArrayAdapter<Enrollment> {
     @Override public View getView(int position, View row, ViewGroup parent) {
         if (row == null) row = LayoutInflater.from(getContext()).inflate(R.layout.item_student, parent, false);
         Enrollment e = getItem(position);
-        ((TextView) row.findViewById(R.id.student_name)).setText(byStudent ? e.subjectName + (e.subjectName.startsWith("UMS-SAMPLE-") ? " · " + getContext().getString(R.string.sample_label) : "") : e.studentName);
+        ((TextView) row.findViewById(R.id.student_name)).setText(byStudent ? e.subjectName + (e.subjectName.startsWith("UMS-SAMPLE-") ? "" : "") : e.studentName);
         ((TextView) row.findViewById(R.id.student_details)).setText(getContext().getString(R.string.enrollment_info,
-                byStudent ? e.subjectName : e.studentName, e.credits, e.semester,
+                byStudent ? e.subjectName : e.studentName, e.credits, e.semester.replace("Үлгі семестр","Семестр көрсетілмеген"),
                 e.grade == null ? getContext().getString(R.string.ungraded) : getContext().getString(R.string.grade_value, e.grade)));
         row.findViewById(R.id.student_email).setVisibility(View.GONE);
         return row;
